@@ -1,0 +1,9 @@
+node_modules/
+.env
+.DS_Store
+.env.example
+.claude
+
+# Personal CV data (kept locally, never committed)
+samples/k_burawudi_cv.json
+K_Burawudi_CV.pdf

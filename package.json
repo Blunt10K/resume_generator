@@ -1,0 +1,20 @@
+{
+  "name": "cv-editor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CV editor with per-user version history stored in PostgreSQL",
+  "main": "server/index.js",
+  "scripts": {
+    "db:up": "docker compose up -d --wait db",
+    "db:down": "docker compose down",
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}

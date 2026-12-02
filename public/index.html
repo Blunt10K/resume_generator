@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV Editor</title>
+  <link rel="stylesheet" href="styles.css">
+  <style id="page-footer-style"></style>
+</head>
+<body>
+  <!-- Sign in / create account -->
+  <section class="auth" id="auth" hidden>
+    <form class="auth-card" id="auth-form">
+      <h1>CV Editor</h1>
+      <p class="auth-sub">Keep every version of your CV, its content and its look.</p>
+      <div class="auth-tabs" role="tablist">
+        <button type="button" role="tab" data-mode="login" class="active">Log in</button>
+        <button type="button" role="tab" data-mode="register">Create account</button>
+      </div>
+      <label class="register-only" for="auth-name">Name</label>
+      <input class="register-only" id="auth-name" autocomplete="name">
+      <label for="auth-email">Email</label>
+      <input id="auth-email" type="email" autocomplete="email" required>
+      <label for="auth-password">Password</label>
+      <input id="auth-password" type="password" autocomplete="current-password" minlength="8" required>
+      <p class="hint register-only">At least 8 characters.</p>
+      <p class="auth-error" id="auth-error" role="alert"></p>
+      <button type="submit" class="primary" id="auth-submit">Log in</button>
+    </form>
+  </section>
+
+  <!-- Main app -->
+  <div class="app" id="app" hidden>
+    <header class="toolbar">
+      <strong class="app-name">CV Editor</strong>
+      <div class="cv-picker">
+        <select id="cv-select" aria-label="Choose CV"></select>
+        <button type="button" class="small" id="btn-new-cv">New</button>
+        <button type="button" class="small" id="btn-rename-cv">Rename</button>
+        <button type="button" class="small danger" id="btn-delete-cv">Delete</button>
+      </div>
+      <span class="save-status" id="save-status"></span>
+      <span class="page-status" id="page-status"></span>
+      <div class="toolbar-actions">
+        <button type="button" id="btn-save" class="accent">Save version</button>
+        <button type="button" id="btn-import">Import JSON</button>
+        <button type="button" id="btn-export">Export JSON</button>
+        <button type="button" id="btn-print" class="primary">Download PDF</button>
+        <span class="user" id="user-label"></span>
+        <button type="button" class="small" id="btn-logout">Log out</button>
+      </div>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+    </header>
+
+    <main class="layout">
+      <aside class="editor" aria-label="CV editor">
+        <nav class="tabs" role="tablist">
+          <button type="button" role="tab" data-tab="content" class="active">Content</button>
+          <button type="button" role="tab" data-tab="design">Layout &amp; format</button>
+          <button type="button" role="tab" data-tab="history">History</button>
+        </nav>
+        <div class="panel" id="panel-content"></div>
+        <div class="panel" id="panel-design" hidden></div>
+        <div class="panel" id="panel-history" hidden></div>
+      </aside>
+      <section class="preview-wrap" aria-label="CV preview">
+        <div class="viewing-bar" id="viewing-bar" hidden></div>
+        <article class="cv" id="cv"></article>
+      </section>
+    </main>
+  </div>
+
+  <!-- Dialogs -->
+  <dialog id="save-dialog">
+    <form method="dialog" class="dialog-body">
+      <h2>Save a new version</h2>
+      <p class="hint" id="save-changes"></p>
+      <label for="save-note">What changed? (optional)</label>
+      <input id="save-note" maxlength="500" placeholder="e.g. Tailored for data analyst roles">
+      <div class="dialog-actions">
+        <button value="cancel" formnovalidate>Cancel</button>
+        <button value="ok" class="primary">Save version</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="new-dialog">
+    <form method="dialog" class="dialog-body">
+      <h2>New CV</h2>
+      <label for="new-title">Title</label>
+      <input id="new-title" maxlength="120" placeholder="e.g. Data Science CV" required>
+      <fieldset>
+        <legend>Start from</legend>
+        <label class="radio"><input type="radio" name="new-from" value="copy" checked> A copy of the CV I'm editing</label>
+        <label class="radio"><input type="radio" name="new-from" value="blank"> A blank template</label>
+      </fieldset>
+      <div class="dialog-actions">
+        <button value="cancel" formnovalidate>Cancel</button>
+        <button value="ok" class="primary">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

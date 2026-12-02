@@ -1,0 +1,40 @@
+# Full stack:      docker compose up -d --build      → http://localhost:8080
+# Database only:   npm run db:up                     (for local development with `npm run dev`)
+#
+# For any real deployment set POSTGRES_PASSWORD (e.g. in a .env file next to this file).
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cv_editor
+      POSTGRES_USER: cv_editor
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cv_editor_dev}
+    ports:
+      # Only exposed on this machine, for local development. Remove on servers.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - cv_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cv_editor -d cv_editor"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    image: cv-editor:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://cv_editor:${POSTGRES_PASSWORD:-cv_editor_dev}@db:5432/cv_editor
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+    ports:
+      - "${APP_PORT:-8080}:8123"
+
+volumes:
+  cv_pgdata:
