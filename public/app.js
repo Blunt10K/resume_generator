@@ -14,7 +14,27 @@
   }
 
   // ---------- Defaults ----------
-  const DEFAULT_DESIGN = { template: "modern", accent: "#0f5e73", font: "helvetica", fontSize: 9.5 };
+  const DEFAULT_DESIGN = { template: "modern", accent: "#0f5e73", font: "helvetica", fontSize: 9.5, lang: "en" };
+  // Fixed wording printed on the CV (section headings and labels). The CV's own content is never translated.
+  const HEADINGS = {
+    en: {
+      experience: "Experience", experienceProjects: "Experience &amp; Projects", experienceSlash: "Experience/Projects",
+      education: "Education", academic: "Academic Background", certifications: "Certifications",
+      skills: "Skills", skillsTools: "Skills &amp; Tools", skillsAndTools: "Skills and Tools",
+      languages: "Languages", languageProficiency: "Language Proficiency",
+      personal: "Personal Details", location: "Location:", links: "Links", phone: "Telephone:", email: "Email:",
+      page: "Page", of: "of",
+    },
+    fr: {
+      experience: "Expérience professionnelle", experienceProjects: "Expériences et projets", experienceSlash: "Expériences/Projets",
+      education: "Formation", academic: "Formation", certifications: "Certifications",
+      skills: "Compétences", skillsTools: "Compétences et outils", skillsAndTools: "Compétences et outils",
+      languages: "Langues", languageProficiency: "Compétences linguistiques",
+      personal: "Informations personnelles", location: "Adresse\u00a0:", links: "Liens", phone: "Téléphone\u00a0:", email: "E-mail\u00a0:",
+      page: "Page", of: "sur",
+    },
+  };
+  let H = HEADINGS.en; // set for each render from the design being shown
   const FONTS = {
     helvetica: { label: "Helvetica (clean sans)", css: '"Helvetica Neue", Helvetica, "Segoe UI", Arial, sans-serif' },
     calibri: { label: "Calibri (classic Office)", css: 'Calibri, Carlito, "Segoe UI", "Helvetica Neue", Arial, sans-serif' },
@@ -90,7 +110,7 @@
     const k = [];
     if (stable(state.content) !== stable(state.base.content)) k.push("content");
     if (state.design.template !== state.base.design.template) k.push("layout");
-    if (["accent", "font", "fontSize"].some((x) => state.design[x] !== state.base.design[x])) k.push("format");
+    if (["accent", "font", "fontSize", "lang"].some((x) => state.design[x] !== state.base.design[x])) k.push("format");
     return k;
   }
 
@@ -518,6 +538,11 @@
         fontSel,
         el("label", { for: "design-size" }, "Base text size ", sizeOut),
         size,
+        el("label", {}, "Section headings"),
+        el("div", { className: "segmented", role: "group", "aria-label": "Section heading language" },
+          [["en", "English"], ["fr", "Français"]].map(([code, label]) =>
+            el("button", { type: "button", className: d.lang === code ? "on" : "", "aria-pressed": String(d.lang === code), onclick: () => set("lang", code) }, label))),
+        el("p", { className: "hint" }, "Translates the headings and labels only. Your own text stays as you wrote it."),
         el("p", { className: "hint" }, "If the CV runs past 2 pages, text is shrunk automatically to fit.")),
       el("button", { type: "button", className: "small", onclick: () => { state.design = clone(DEFAULT_DESIGN); changed(); renderDesign(); } }, "Reset layout & format to defaults")
     );
@@ -633,25 +658,25 @@
     const side = [];
     const sec = (title, body) => `<section class="cv-sec"><h3>${title}</h3>${body}</section>`;
     if (has(cv.education)) {
-      side.push(sec("Education", cv.education.map((e) => `<div class="cv-edu">
+      side.push(sec(H.education, cv.education.map((e) => `<div class="cv-edu">
         ${e.degree ? `<p class="strong">${esc(e.degree)}</p>` : ""}
         ${e.institution ? `<p>${esc(e.institution)}</p>` : ""}
         ${e.location || e.dates ? `<p class="muted">${[e.location, e.dates].filter(Boolean).map(esc).join(" · ")}</p>` : ""}
       </div>`).join("")));
     }
     if (has(cv.skills)) {
-      side.push(sec("Skills &amp; Tools", `<ul class="cv-skills">${cv.skills.map((s) => {
+      side.push(sec(H.skillsTools, `<ul class="cv-skills">${cv.skills.map((s) => {
         const m = String(s).match(/^([^:]{1,40}):\s*(.+)$/);
         return m ? `<li><span class="cat">${esc(m[1])}</span>${rich(m[2])}</li>` : `<li>${rich(s)}</li>`;
       }).join("")}</ul>`));
     }
     if (has(cv.certifications)) {
-      side.push(sec("Certifications", `<ul class="cv-certs">${cv.certifications.map((c) =>
+      side.push(sec(H.certifications, `<ul class="cv-certs">${cv.certifications.map((c) =>
         `<li><span>${rich(c.name)}</span>${c.date ? `<span class="muted">${esc(c.date)}</span>` : ""}</li>`).join("")}</ul>`));
     }
     const langs = cv.languages.filter((l) => l.language);
     if (langs.length) {
-      side.push(sec("Languages", `<ul class="cv-langs">${langs.map((l) =>
+      side.push(sec(H.languages, `<ul class="cv-langs">${langs.map((l) =>
         `<li><span>${esc(l.language)}</span>${l.level ? `<span class="muted">${esc(l.level)}</span>` : ""}</li>`).join("")}</ul>`));
     }
 
@@ -672,32 +697,32 @@
       </header>
       <div class="cv-body">
         <aside class="cv-side">${side.join("")}</aside>
-        <div class="cv-main">${has(cv.experience) ? `<section class="cv-sec"><h3>Experience &amp; Projects</h3>${main}</section>` : ""}</div>
+        <div class="cv-main">${has(cv.experience) ? `<section class="cv-sec"><h3>${H.experienceProjects}</h3>${main}</section>` : ""}</div>
       </div>`;
   }
 
   function renderClassic(cv) {
     const side = [];
     const sec = (title, body) => `<section class="cl-sec"><h3>${title}</h3>${body}</section>`;
-    if (cv.location) side.push(sec("Personal Details", `<p>Location: ${esc(cv.location)}</p>`));
+    if (cv.location) side.push(sec(H.personal, `<p>${H.location} ${esc(cv.location)}</p>`));
     const links = cv.links.filter((l) => l.label || l.url);
     if (links.length) {
-      side.push(sec("Links", links.map((l) =>
+      side.push(sec(H.links, links.map((l) =>
         `<p>${l.label ? esc(l.label) + ": " : ""}${l.url ? `<a href="${esc(href(l.url))}">${esc(l.url)}</a>` : ""}</p>`).join("")));
     }
     if (has(cv.education)) {
-      side.push(sec("Academic Background", cv.education.map((e) =>
+      side.push(sec(H.academic, cv.education.map((e) =>
         ["degree", "institution", "location", "dates"].filter((k) => e[k]).map((k) => `<p>${esc(e[k])}</p>`).join("")
       ).join('<div class="cl-gap"></div>')));
     }
     if (has(cv.certifications)) {
-      side.push(sec("Certifications", cv.certifications.map((c) =>
+      side.push(sec(H.certifications, cv.certifications.map((c) =>
         `<p>${c.date ? `<strong>${esc(c.date)}:</strong> ` : ""}${rich(c.name)}</p>`).join("")));
     }
-    if (has(cv.skills)) side.push(sec("Skills and Tools", cv.skills.map((s) => `<p>${rich(s)}</p>`).join("")));
+    if (has(cv.skills)) side.push(sec(H.skillsAndTools, cv.skills.map((s) => `<p>${rich(s)}</p>`).join("")));
     const langs = cv.languages.filter((l) => l.language);
     if (langs.length) {
-      side.push(sec("Language Proficiency", langs.map((l) => `<p>${esc(l.language)}${l.level ? " - " + esc(l.level) : ""}</p>`).join("")));
+      side.push(sec(H.languageProficiency, langs.map((l) => `<p>${esc(l.language)}${l.level ? " - " + esc(l.level) : ""}</p>`).join("")));
     }
 
     const main = cv.experience.map((x) => {
@@ -710,7 +735,7 @@
       </div>`;
     }).join("");
 
-    const contact = [cv.phone ? `Telephone: ${esc(cv.phone)}` : "", cv.email ? `Email: <a href="mailto:${esc(cv.email)}">${esc(cv.email)}</a>` : ""]
+    const contact = [cv.phone ? `${H.phone} ${esc(cv.phone)}` : "", cv.email ? `${H.email} <a href="mailto:${esc(cv.email)}">${esc(cv.email)}</a>` : ""]
       .filter(Boolean).join('<span class="cl-dot">·</span>');
 
     return `
@@ -719,7 +744,7 @@
       ${contact ? `<p class="cl-contact">${contact}</p>` : ""}
       <div class="cl-body">
         <div class="cl-side">${side.join("")}</div>
-        <div class="cl-main">${has(cv.experience) ? "<h2>Experience/Projects</h2>" : ""}${main}</div>
+        <div class="cl-main">${has(cv.experience) ? `<h2>${H.experienceSlash}</h2>` : ""}${main}</div>
       </div>`;
   }
 
@@ -740,7 +765,7 @@
     const out = [];
 
     if (has(cv.experience)) {
-      out.push(sec("Experience", cv.experience.map((x) => `<article class="mn-entry">
+      out.push(sec(H.experience, cv.experience.map((x) => `<article class="mn-entry">
         <div class="mn-row"><h4>${esc(x.title)}</h4>${x.dates ? `<span class="mn-date">${esc(x.dates)}</span>` : ""}</div>
         ${x.org ? `<p class="mn-org">${esc(x.org)}</p>` : ""}
         ${x.description ? `<p class="mn-desc">${rich(x.description)}</p>` : ""}
@@ -748,26 +773,26 @@
       </article>`).join(""), "mn-exp"));
     }
     if (has(cv.education)) {
-      out.push(sec("Education", cv.education.map((e) => `<div class="mn-entry mn-compact">
+      out.push(sec(H.education, cv.education.map((e) => `<div class="mn-entry mn-compact">
         <div class="mn-row"><h4>${esc(e.degree || e.institution)}</h4>${e.dates ? `<span class="mn-date">${esc(e.dates)}</span>` : ""}</div>
         ${[e.degree ? e.institution : "", e.location].filter(Boolean).length
           ? `<p class="mn-org">${[e.degree ? e.institution : "", e.location].filter(Boolean).map(esc).join(", ")}</p>` : ""}
       </div>`).join("")));
     }
     if (has(cv.certifications)) {
-      out.push(sec("Certifications", `<ul class="mn-list">${cv.certifications.map((c) =>
+      out.push(sec(H.certifications, `<ul class="mn-list">${cv.certifications.map((c) =>
         `<li><span>${rich(c.name)}</span>${c.date ? `<span class="mn-date">${esc(c.date)}</span>` : ""}</li>`).join("")}</ul>`));
     }
     if (has(cv.skills)) {
       // "Category: items" lines become a two-column list; plain lines run across.
-      out.push(sec("Skills", `<dl class="mn-skills">${cv.skills.map((s) => {
+      out.push(sec(H.skills, `<dl class="mn-skills">${cv.skills.map((s) => {
         const m = String(s).match(/^([^:]{1,40}):\s*(.+)$/);
         return m ? `<dt>${esc(m[1])}</dt><dd>${rich(m[2])}</dd>` : `<dd class="full">${rich(s)}</dd>`;
       }).join("")}</dl>`));
     }
     const langs = cv.languages.filter((l) => l.language);
     if (langs.length) {
-      out.push(sec("Languages", `<p class="mn-langs">${langs.map((l) =>
+      out.push(sec(H.languages, `<p class="mn-langs">${langs.map((l) =>
         `<span><strong>${esc(l.language)}</strong>${l.level ? ` ${esc(l.level)}` : ""}</span>`).join("")}</p>`));
     }
 
@@ -783,7 +808,9 @@
   function renderPreview() {
     const doc = state.viewing || { content: state.content, design: state.design };
     const d = doc.design;
+    H = HEADINGS[d.lang] || HEADINGS.en;
     cvEl.className = `cv t-${d.template}`;
+    cvEl.lang = d.lang === "fr" ? "fr" : "en";
     cvEl.style.setProperty("--accent", d.accent);
     cvEl.style.setProperty("--base", `${d.fontSize}pt`);
     cvEl.style.setProperty("--font", (FONTS[d.font] || FONTS.helvetica).css);
@@ -836,7 +863,7 @@
     const font = `font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 8pt; color: #8a94a6; vertical-align: top;`;
     $("page-footer-style").textContent = `@media print { @page {
       @bottom-left { content: ${q(titleCase(cv.name))}; ${font} }
-      @bottom-right { content: "Page " counter(page) " of " counter(pages); ${font} }
+      @bottom-right { content: "${H.page} " counter(page) " ${H.of} " counter(pages); ${font} }
     } }`;
   }
 

@@ -125,6 +125,10 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #93c5fd; border-c
 /* ----- Layout & format panel ----- */
 .design-group { background: #fff; border: 1px solid #dfe1e5; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
 .design-group h3 { margin: 0; font-size: 14px; }
+.segmented { display: inline-flex; border: 1px solid #c8cbd0; border-radius: 7px; overflow: hidden; margin-bottom: 4px; }
+.segmented button { border: none; border-radius: 0; background: #fff; padding: 5px 14px; font-size: 13px; cursor: pointer; color: #374151; }
+.segmented button + button { border-left: 1px solid #c8cbd0; }
+.segmented button.on { background: #0f5e73; color: #fff; }
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .panel .choice {
   margin: 0;

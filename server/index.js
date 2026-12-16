@@ -43,9 +43,10 @@ pool.on("error", (e) => console.error("Database connection error:", e.message));
 // ---------- Design (layout + format) ----------
 const TEMPLATES = ["modern", "classic", "minimal"];
 const FONTS = ["helvetica", "calibri", "georgia", "garamond"];
-const DEFAULT_DESIGN = { template: "modern", accent: "#0f5e73", font: "helvetica", fontSize: 9.5 };
+const DEFAULT_DESIGN = { template: "modern", accent: "#0f5e73", font: "helvetica", fontSize: 9.5, lang: "en" };
 const LAYOUT_KEYS = ["template"];
-const FORMAT_KEYS = ["accent", "font", "fontSize"];
+const FORMAT_KEYS = ["accent", "font", "fontSize", "lang"];
+const HEADING_LANGS = ["en", "fr"];
 
 function cleanDesign(d) {
   d = d && typeof d === "object" ? d : {};
@@ -55,6 +56,7 @@ function cleanDesign(d) {
     accent: /^#[0-9a-f]{6}$/i.test(d.accent || "") ? d.accent.toLowerCase() : DEFAULT_DESIGN.accent,
     font: FONTS.includes(d.font) ? d.font : DEFAULT_DESIGN.font,
     fontSize: Number.isFinite(size) ? Math.min(12, Math.max(8, Math.round(size * 2) / 2)) : DEFAULT_DESIGN.fontSize,
+    lang: HEADING_LANGS.includes(d.lang) ? d.lang : DEFAULT_DESIGN.lang,
   };
 }
 
