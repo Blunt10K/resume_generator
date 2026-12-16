@@ -20,7 +20,7 @@ npm run db:up
 npm start
 ```
 
-Then open http://localhost:8123 and create an account.
+Then open http://localhost:8084 and create an account.
 
 - `npm run db:up` starts PostgreSQL 16 in Docker on `127.0.0.1:5433` (data persists in the `cv_pgdata` volume).
 - The server creates its tables on start-up (`server/schema.sql`).
@@ -108,7 +108,7 @@ Run it with these environment variables:
 | `DATABASE_SSL` | for most managed DBs | `true` to connect over TLS |
 | `COOKIE_SECURE` | yes, behind HTTPS | `true` marks the login cookie Secure |
 | `TRUST_PROXY` | behind a proxy or load balancer | number of proxies in front, usually `1` |
-| `PORT` | no | container port, default `8123` |
+| `PORT` | no | container port, default `8084` |
 
 - **Health checks:** point probes at `GET /healthz`. It returns `200` when the app and database are OK, and `503` when
   the database is unreachable.
@@ -118,14 +118,14 @@ Run it with these environment variables:
 
 ## CV guide
 
-Open http://localhost:8123/help, or click **CV guide** in the editor or the career explorer. It's a step-by-step guide
+Open http://localhost:8084/help, or click **CV guide** in the editor or the career explorer. It's a step-by-step guide
 to writing a strong CV. It covers choosing a target role, choosing between the three layouts, picking knowledge,
 skills and competences with the career explorer, and tying them to your experience with an evidence matrix and
 action–method–result bullets. It ends with a checklist.
 
 ## Career explorer (ESCO)
 
-Open http://localhost:8123/careers, or click **Career explorer** in the CV editor. You don't need to log in.
+Open http://localhost:8084/careers, or click **Career explorer** in the CV editor. You don't need to log in.
 The explorer uses ESCO v1.2.1, the European Commission's classification of 3,039 occupations and 13,939 skills.
 
 - **Search** (press `/`): find occupations by their name or one of their other names, and skills by name.
