@@ -82,6 +82,8 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #93c5fd; border-c
 .page-status { font-size: 12px; color: #065f46; background: #ecfdf5; border-radius: 999px; padding: 2px 10px; }
 .page-status.over { color: #9b1c1c; background: #fef2f2; }
 .toolbar-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.nav-link { font-size: 13px; color: #0f5e73; text-decoration: none; white-space: nowrap; }
+.nav-link:hover { text-decoration: underline; }
 .user { font-size: 12px; color: #6b7280; margin-left: 8px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .layout { flex: 1; display: flex; min-height: 0; }
@@ -335,6 +337,54 @@ dialog::backdrop { background: rgba(17,24,39,.35); }
 /* =========================================================
    Print: only the CV, A4
    ========================================================= */
+/* =========================================================
+   Template: Minimal: one column, labels in a left margin, calm spacing
+   ========================================================= */
+.t-minimal { --label-w: 30mm; --gutter: 7mm; color: #22262e; line-height: 1.55; }
+.t-minimal a { color: inherit; text-decoration: none; }
+.t-minimal .mn-head { padding-left: calc(var(--label-w) + var(--gutter)); margin-bottom: calc(8mm * var(--fit)); }
+.t-minimal .mn-head h1 { margin: 0; font-size: 2.3em; font-weight: 600; letter-spacing: -0.2px; line-height: 1.1; color: #111318; }
+.t-minimal .mn-title { margin-top: 1.2mm; font-size: 1.15em; color: var(--accent); }
+/* Every item gets a leading "·"; the inner line is shifted left so the separator that starts each
+   line falls outside the clipped box, and wrapped lines never begin with a stray dot. */
+.t-minimal .mn-contact { margin-top: 3mm; overflow: hidden; color: var(--muted); font-size: .95em; }
+.t-minimal .mn-contact p { display: flex; flex-wrap: wrap; row-gap: .5mm; margin-left: -5mm !important; }
+.t-minimal .mn-contact span::before { content: "·"; display: inline-block; width: 5mm; text-align: center; color: #b8bec8; }
+
+.t-minimal .mn-sec {
+  display: grid; grid-template-columns: var(--label-w) 1fr; column-gap: var(--gutter);
+  padding-top: calc(4mm * var(--fit)); margin-top: calc(4mm * var(--fit)); border-top: 1px solid var(--rule);
+}
+.t-minimal .mn-sec h3 {
+  margin: .15em 0 0; font-size: .78em; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent);
+}
+.t-minimal .mn-sec:not(.mn-exp) { break-inside: avoid; }
+
+.t-minimal .mn-entry { break-inside: avoid; }
+.t-minimal .mn-entry + .mn-entry { margin-top: calc(4.5mm * var(--fit)); }
+.t-minimal .mn-entry.mn-compact + .mn-entry.mn-compact { margin-top: calc(2.5mm * var(--fit)); }
+.t-minimal .mn-row { display: flex; justify-content: space-between; align-items: baseline; gap: 5mm; }
+.t-minimal .mn-entry h4 { margin: 0; font-size: 1.05em; font-weight: 600; color: #111318; }
+.t-minimal .mn-date { flex-shrink: 0; white-space: nowrap; font-size: .92em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.t-minimal .mn-org { color: #4b5160; }
+.t-minimal .mn-desc { margin-top: 1.2mm; }
+.t-minimal .mn-bullets { margin-top: 1.2mm !important; }
+.t-minimal .mn-bullets li { position: relative; padding-left: 4.5mm; }
+.t-minimal .mn-bullets li + li { margin-top: .8mm; }
+.t-minimal .mn-bullets li::before { content: "–"; position: absolute; left: 0; color: #9aa1ad; }
+
+.t-minimal .mn-list li { display: flex; justify-content: space-between; gap: 5mm; }
+.t-minimal .mn-list li + li { margin-top: 1mm; }
+
+.t-minimal .mn-skills { display: grid; grid-template-columns: max-content 1fr; column-gap: 5mm; row-gap: 1.2mm; margin: 0; }
+.t-minimal .mn-skills dt { font-weight: 600; color: #111318; }
+.t-minimal .mn-skills dd { margin: 0; }
+.t-minimal .mn-skills dd.full { grid-column: 1 / -1; }
+
+.t-minimal .mn-langs { display: flex; flex-wrap: wrap; gap: 1mm 7mm; }
+.t-minimal .mn-langs strong { font-weight: 600; margin-right: 1.2mm; }
+.t-minimal .mn-langs span { color: #4b5160; }
+
 @media print {
   @page { size: A4; margin: 14mm 14mm 16mm; }
   body { background: #fff; }

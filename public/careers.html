@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Career explorer · ESCO</title>
+  <link rel="stylesheet" href="/careers.css">
+</head>
+<body>
+  <header class="topbar">
+    <strong class="brand">Career explorer</strong>
+
+    <div class="search" role="combobox" aria-haspopup="listbox" aria-owns="search-results" aria-expanded="false" id="search-box">
+      <input id="search" type="search" autocomplete="off" spellcheck="false"
+             placeholder="Search 3,000 occupations or 14,000 skills…" aria-label="Search occupations and skills"
+             aria-autocomplete="list" aria-controls="search-results" disabled>
+      <ul class="search-results" id="search-results" role="listbox" hidden></ul>
+    </div>
+    <select id="search-lang" class="lang-select" aria-label="Search language" title="Language to search in">
+      <option value="en">English</option>
+      <option value="all">All languages</option>
+    </select>
+
+    <nav class="views" role="tablist" aria-label="Views">
+      <button type="button" role="tab" data-view="map" class="active">Occupation map</button>
+      <button type="button" role="tab" data-view="ego">Neighbourhood</button>
+      <button type="button" role="tab" data-view="schema">Data model</button>
+    </nav>
+
+    <a class="back" href="/help">CV guide</a>
+    <a class="back" href="/">CV editor →</a>
+  </header>
+
+  <main class="layout">
+    <section class="stage" id="stage">
+      <div class="loading" id="loading">Loading ESCO data…</div>
+
+      <!-- Occupation map: all occupations, positioned by skill similarity -->
+      <div class="view" id="view-map">
+        <canvas id="map-canvas"></canvas>
+        <div class="legend" id="map-legend"></div>
+        <div class="hint-box">Each dot is an occupation, coloured by ISCO major group. Lines join occupations with similar skills.
+          Scroll to zoom, drag to pan, click a dot to explore it.</div>
+      </div>
+
+      <!-- Neighbourhood of the selected occupation -->
+      <div class="view" id="view-ego" hidden>
+        <svg id="ego-svg"></svg>
+        <div class="view-controls">
+          <label><input type="checkbox" id="ego-skills" checked> Show shared skills and knowledge</label>
+          <span class="ego-key"><svg width="10" height="10"><rect x="0.5" y="0.5" width="9" height="9" rx="2" fill="#e5e7eb" stroke="#9ca3af"/></svg> skill or competence
+            <svg width="12" height="12"><rect x="3" y="3" width="6" height="6" fill="#ede9fe" stroke="#8b5cf6" transform="rotate(45 6 6)"/></svg> knowledge</span>
+          <label>Neighbours <select id="ego-count"><option>8</option><option selected>12</option><option>20</option></select></label>
+        </div>
+        <div class="empty" id="ego-empty">Search for an occupation, or click one on the map, to see its neighbourhood.</div>
+      </div>
+
+      <!-- The ESCO ontology (model.rdf) -->
+      <div class="view" id="view-schema" hidden>
+        <svg id="schema-svg"></svg>
+        <div class="view-controls">
+          <label><input type="checkbox" id="schema-used"> Only classes with data</label>
+          <label><input type="checkbox" id="schema-sub" checked> Show “is a” links</label>
+        </div>
+        <div class="hint-box">The ESCO data model: classes (boxes) and the relations between them (arrows).
+          Bold boxes have instances in the data; numbers are counts in ESCO v1.2.1. Click a class for details.</div>
+      </div>
+
+      <div class="tooltip" id="tooltip" hidden></div>
+    </section>
+
+    <aside class="panel" id="panel" aria-live="polite">
+      <div class="panel-intro">
+        <h2>Find adjacent professions</h2>
+        <p>Search for an occupation to see which professions share the most skills with it, how much of each one's
+          essential skill set you would already cover, and which skills you would need to add.</p>
+        <p class="muted">Similarity compares the essential and optional skills ESCO lists for each occupation. Rare,
+          specialised skills count for more than generic ones such as communication.</p>
+        <p class="muted">Try:
+          <button type="button" class="link" data-try="data scientist">data scientist</button>,
+          <button type="button" class="link" data-try="primary school teacher">primary school teacher</button>,
+          <button type="button" class="link" data-try="welder">welder</button></p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="attribution" id="attribution"></footer>
+
+  <script src="/vendor/d3.min.js"></script>
+  <script src="/esco/similarity.js"></script>
+  <script src="/careers.js"></script>
+</body>
+</html>

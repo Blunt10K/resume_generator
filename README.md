@@ -116,6 +116,69 @@ Run it with these environment variables:
   exception is the login rate limit, which is counted separately on each replica.
 - **Database permissions:** the database user needs permission to create tables on first start.
 
+## CV guide
+
+Open http://localhost:8123/help, or click **CV guide** in the editor or the career explorer. It's a step-by-step guide
+to writing a strong CV. It covers choosing a target role, choosing between the three layouts, picking knowledge,
+skills and competences with the career explorer, and tying them to your experience with an evidence matrix and
+action–method–result bullets. It ends with a checklist.
+
+## Career explorer (ESCO)
+
+Open http://localhost:8123/careers, or click **Career explorer** in the CV editor. You don't need to log in.
+The explorer uses ESCO v1.2.1, the European Commission's classification of 3,039 occupations and 13,939 skills.
+
+- **Search** (press `/`): find occupations by their name or one of their other names, and skills by name.
+- **Occupation map:** every occupation is a dot, coloured by ISCO major group. Occupations with similar skills sit
+  close together and are joined by lines. Click a group in the legend to hide or show it.
+- **Neighbourhood:** the selected occupation in the centre, its closest professions around it (nearer means more
+  similar), and the skills they share.
+- **Data model:** the ESCO ontology (`data/model.rdf`), showing its classes and how they relate. The counts show how much
+  of each is actually used in the data.
+- **Adjacent professions** (side panel): ranked by skill similarity. Each one shows:
+  - how many of its essential skills you'd already cover
+  - the skills it shares with the selected occupation
+  - the essential skills you'd need to add
+
+  You can filter to professions outside the occupation's own ISCO group, to find career pivots.
+
+- **Other languages:** use the language menu next to the search box to search in one of ESCO's 28 languages, or
+  in all of them at once. Accents are optional, so `educateur` finds "éducateur". Results show the name that
+  matched beside the English one. Each occupation and skill lists its English alternative names, and a
+  **Names in other languages** section lists the preferred and alternative names in every language. Your chosen
+  language is shown first.
+
+  **Coverage:** search covers every name ESCO has for every released occupation and skill: main and alternative
+  names, *hidden* labels (search-only terms such as abbreviations, misspellings and old titles, shown as "Also found
+  by"), and the names of obsolete concepts that ESCO replaced with another one (shown as "Formerly"). 303 obsolete
+  concepts with no replacement, including 5 occupations such as "wind turbine technician", are not part of the
+  explorer. A search for one of them still finds it, under "Withdrawn from ESCO", with a link to the ESCO portal.
+
+  Search runs on the server (`/api/esco/search`, `/api/esco/names/:kind/:i`) from `server/esco-labels/`. The
+  server loads those labels the first time they are needed, which uses about 200 MB of memory. If the server
+  can't be reached, English search falls back to searching in the browser.
+
+**How similarity is calculated:** each occupation is a list of skills. Essential skills count fully and optional
+skills count half. Rare skills carry more weight than common ones such as "communication". The score is the cosine
+similarity between two occupations' lists. The code is in `public/esco/similarity.js`.
+
+### Rebuilding the data
+
+The explorer reads compact files in `public/esco/`, generated from the RDF dump. If you get a new ESCO release, put
+it in `data/` and run:
+
+```bash
+npm run build:esco
+```
+
+This takes about 25 seconds. It writes `public/esco/` and the label files in `server/esco-labels/`. You can also give the files explicitly:
+`node scripts/build-esco.js data/esco-vX.rdf data/model.rdf`.
+
+The 1.1 GB dump is git-ignored and left out of Docker builds. Only the generated files, about 6 MB (1.3 MB
+compressed), are served.
+
+ESCO data © European Union, licensed under CC BY 4.0. The page footer shows this attribution.
+
 ## How it's built
 
 | Part | Where |

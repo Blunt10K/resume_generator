@@ -23,7 +23,8 @@
   };
   const TEMPLATES = {
     modern: { label: "Modern", desc: "Name header with contacts, two clean columns" },
-    classic: { label: "Classic", desc: "Your original layout: grey title banner, italic headings" }
+    classic: { label: "Classic", desc: "Your original layout: grey title banner, italic headings" },
+    minimal: { label: "Minimal", desc: "Single column, quiet headings, lots of white space" }
   };
   const ACCENTS = ["#0f5e73", "#1d4ed8", "#7c3aed", "#047857", "#8b1a1a", "#b45309", "#374151"];
 
@@ -722,6 +723,63 @@
       </div>`;
   }
 
+  // Minimal: one reading column. Section labels sit in a narrow left margin, content on the right,
+  // so the eye runs straight down the page. One accent colour, used only for the title and labels.
+  function renderMinimal(cv) {
+    const contact = [];
+    if (cv.location) contact.push(esc(cv.location));
+    if (cv.phone) contact.push(esc(cv.phone));
+    if (cv.email) contact.push(`<a href="mailto:${esc(cv.email)}">${esc(cv.email)}</a>`);
+    for (const l of cv.links) {
+      if (!l.url) continue;
+      const shown = String(l.url).replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/$/, "");
+      contact.push(`<a href="${esc(href(l.url))}">${esc(shown)}</a>`);
+    }
+
+    const sec = (title, body, cls = "") => `<section class="mn-sec ${cls}"><h3>${title}</h3><div class="mn-body">${body}</div></section>`;
+    const out = [];
+
+    if (has(cv.experience)) {
+      out.push(sec("Experience", cv.experience.map((x) => `<article class="mn-entry">
+        <div class="mn-row"><h4>${esc(x.title)}</h4>${x.dates ? `<span class="mn-date">${esc(x.dates)}</span>` : ""}</div>
+        ${x.org ? `<p class="mn-org">${esc(x.org)}</p>` : ""}
+        ${x.description ? `<p class="mn-desc">${rich(x.description)}</p>` : ""}
+        ${has(x.bullets) ? `<ul class="mn-bullets">${x.bullets.map((b) => `<li>${rich(b)}</li>`).join("")}</ul>` : ""}
+      </article>`).join(""), "mn-exp"));
+    }
+    if (has(cv.education)) {
+      out.push(sec("Education", cv.education.map((e) => `<div class="mn-entry mn-compact">
+        <div class="mn-row"><h4>${esc(e.degree || e.institution)}</h4>${e.dates ? `<span class="mn-date">${esc(e.dates)}</span>` : ""}</div>
+        ${[e.degree ? e.institution : "", e.location].filter(Boolean).length
+          ? `<p class="mn-org">${[e.degree ? e.institution : "", e.location].filter(Boolean).map(esc).join(", ")}</p>` : ""}
+      </div>`).join("")));
+    }
+    if (has(cv.certifications)) {
+      out.push(sec("Certifications", `<ul class="mn-list">${cv.certifications.map((c) =>
+        `<li><span>${rich(c.name)}</span>${c.date ? `<span class="mn-date">${esc(c.date)}</span>` : ""}</li>`).join("")}</ul>`));
+    }
+    if (has(cv.skills)) {
+      // "Category: items" lines become a two-column list; plain lines run across.
+      out.push(sec("Skills", `<dl class="mn-skills">${cv.skills.map((s) => {
+        const m = String(s).match(/^([^:]{1,40}):\s*(.+)$/);
+        return m ? `<dt>${esc(m[1])}</dt><dd>${rich(m[2])}</dd>` : `<dd class="full">${rich(s)}</dd>`;
+      }).join("")}</dl>`));
+    }
+    const langs = cv.languages.filter((l) => l.language);
+    if (langs.length) {
+      out.push(sec("Languages", `<p class="mn-langs">${langs.map((l) =>
+        `<span><strong>${esc(l.language)}</strong>${l.level ? ` ${esc(l.level)}` : ""}</span>`).join("")}</p>`));
+    }
+
+    return `
+      <header class="mn-head">
+        <h1>${esc(titleCase(cv.name))}</h1>
+        ${cv.title ? `<p class="mn-title">${esc(cv.title)}</p>` : ""}
+        ${contact.length ? `<div class="mn-contact"><p>${contact.map((c) => `<span>${c}</span>`).join("")}</p></div>` : ""}
+      </header>
+      ${out.join("")}`;
+  }
+
   function renderPreview() {
     const doc = state.viewing || { content: state.content, design: state.design };
     const d = doc.design;
@@ -730,7 +788,8 @@
     cvEl.style.setProperty("--base", `${d.fontSize}pt`);
     cvEl.style.setProperty("--font", (FONTS[d.font] || FONTS.helvetica).css);
     cvEl.innerHTML = `<div class="cv-guides" aria-hidden="true"></div>` +
-      (d.template === "classic" ? renderClassic(doc.content) : renderModern(doc.content));
+      (d.template === "classic" ? renderClassic(doc.content)
+        : d.template === "minimal" ? renderMinimal(doc.content) : renderModern(doc.content));
     document.title = doc.content.name ? `${titleCase(doc.content.name)} - CV` : "CV Editor";
     renderViewingBar();
     updatePrintFooter(doc.content);

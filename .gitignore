@@ -7,3 +7,7 @@ node_modules/
 # Personal CV data (kept locally, never committed)
 samples/k_burawudi_cv.json
 K_Burawudi_CV.pdf
+
+# ESCO source dump (1.1 GB): too large for git. The explorer uses the files generated
+# from it in public/esco/ (npm run build:esco).
+data/esco-*.rdf

@@ -5,6 +5,7 @@ const path = require("path");
 const crypto = require("crypto");
 const { promisify } = require("util");
 const express = require("express");
+const compression = require("compression");
 const { Pool } = require("pg");
 
 // ---------- Config ----------
@@ -40,7 +41,7 @@ const pool = new Pool({
 pool.on("error", (e) => console.error("Database connection error:", e.message));
 
 // ---------- Design (layout + format) ----------
-const TEMPLATES = ["modern", "classic"];
+const TEMPLATES = ["modern", "classic", "minimal"];
 const FONTS = ["helvetica", "calibri", "georgia", "garamond"];
 const DEFAULT_DESIGN = { template: "modern", accent: "#0f5e73", font: "helvetica", fontSize: 9.5 };
 const LAYOUT_KEYS = ["template"];
@@ -140,6 +141,7 @@ app.get("/healthz", async (req, res) => {
     res.status(503).json({ status: "database unavailable" });
   }
 });
+app.use(compression()); // the ESCO data files are several MB of JSON
 app.use(express.json({ limit: "512kb" }));
 
 // Cross-site request protection: a custom header can't be added by a plain cross-site form/link.
@@ -362,6 +364,28 @@ app.post("/api/cvs/:id/versions", requireUser, wrap(async (req, res) => {
 }));
 
 // ---------- Static frontend ----------
+// Career explorer (public: ESCO is open data). Its data files rarely change, so let browsers cache them.
+app.get("/vendor/d3.min.js", (req, res) => res.sendFile(path.join(__dirname, "..", "node_modules", "d3", "dist", "d3.min.js"), { maxAge: "7d" }));
+app.get("/careers", (req, res) => res.sendFile(path.join(__dirname, "..", "public", "careers.html")));
+app.get("/help", (req, res) => res.sendFile(path.join(__dirname, "..", "public", "help.html")));
+
+// ---- ESCO labels in every language (career explorer) ----
+const esco = require("./esco");
+app.get("/api/esco/search", (req, res) => {
+  const q = String(req.query.q || "").slice(0, 80);
+  const lang = String(req.query.lang || "all");
+  if (lang !== "all" && !esco.isLanguage(lang)) return res.status(400).json({ error: "Unknown language" });
+  if (!esco.available()) return res.status(503).json({ error: "Label files missing: run npm run build:esco" });
+  res.json(esco.search(q, lang));
+});
+app.get("/api/esco/names/:kind/:i", (req, res) => {
+  const { kind } = req.params;
+  const i = Number(req.params.i);
+  if (!["occ", "skill"].includes(kind) || !Number.isInteger(i) || i < 0) return res.status(400).json({ error: "Bad request" });
+  if (!esco.available()) return res.status(503).json({ error: "Label files missing: run npm run build:esco" });
+  res.set("Cache-Control", "public, max-age=3600").json({ names: esco.names(kind, i) });
+});
+app.use("/esco", express.static(path.join(__dirname, "..", "public", "esco"), { maxAge: "1h" }));
 app.use(express.static(path.join(__dirname, "..", "public")));
 
 app.use("/api", (req, res) => res.status(404).json({ error: "Not found." }));

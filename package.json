@@ -8,12 +8,15 @@
     "db:up": "docker compose up -d --wait db",
     "db:down": "docker compose down",
     "start": "node server/index.js",
-    "dev": "node --watch server/index.js"
+    "dev": "node --watch server/index.js",
+    "build:esco": "node --max-old-space-size=4096 scripts/build-esco.js"
   },
   "engines": {
     "node": ">=18"
   },
   "dependencies": {
+    "compression": "^1.8.2",
+    "d3": "^7.9.2",
     "express": "^4.21.2",
     "pg": "^8.13.1"
   }
